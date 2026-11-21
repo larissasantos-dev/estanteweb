@@ -9,7 +9,7 @@ public class Sugestao {
     public Sugestao() {
     }
 
-    public Sugestao(String nomeCliente, String livroSugerido){
+    public Sugestao(String nomeCliente, String livroSugerido) {
         this.nomeCliente = nomeCliente;
         this.livroSugerido = livroSugerido;
     }
@@ -30,11 +30,11 @@ public class Sugestao {
         this.livroSugerido = livroSugerido;
     }
 
-    public String getNomeCliente(){
+    public String getNomeCliente() {
         return nomeCliente;
     }
 
-    public String getLivroSugerido(){
+    public String getLivroSugerido() {
         return livroSugerido;
     }
 }

@@ -1,4 +1,3 @@
-
 package br.com.estanteweb;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,162 +8,83 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+// Missão 1.1: @Repository torna a classe um bean gerenciado pelo Spring
 @Repository
 public class LivroRepository {
 
-    private static final List<String> COLUNAS_PERMITIDAS =
-            List.of("titulo", "autor", "ano", "preco");
-
+    // Missão 1.1: o Spring injeta o JdbcTemplate que ele mesmo montou
+    // a partir do application.properties (Semana 6)
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    // Lista todos os livros
+    // Missão 3.3: busca o acervo no banco e converte cada linha em Livro
     public List<Livro> listarTodos() {
-
         String sql = "SELECT * FROM livro";
-
-        List<Map<String, Object>> linhas =
-                jdbcTemplate.queryForList(sql);
+        List<Map<String, Object>> linhas = jdbcTemplate.queryForList(sql);
 
         List<Livro> livros = new ArrayList<>();
-
         for (Map<String, Object> linha : linhas) {
             livros.add(Livro.deMap(linha));
         }
-
         return livros;
     }
 
-    // Conta os livros cadastrados
-    public int contarLivros() {
-
+    // Missão 2.1: a contagem agora é feita pelo próprio banco
+    public int contarLivros(){
         String sql = "SELECT COUNT(*) FROM livro";
-
         return jdbcTemplate.queryForObject(sql, Integer.class);
     }
 
-    // Lista livros até determinado preço
-    public List<Livro> listarAtePreco(double precoMaximo) {
-
+    // Missão 4.1: o filtro é feito pelo banco, com parâmetro posicional (?)
+    public List<Livro> listarAtePreco(double precoMaximo){
         String sql = "SELECT * FROM livro WHERE preco <= ?";
-
-        List<Map<String, Object>> linhas =
-                jdbcTemplate.queryForList(sql, precoMaximo);
+        List<Map<String, Object>> linhas = jdbcTemplate.queryForList(sql, precoMaximo);
 
         List<Livro> encontrados = new ArrayList<>();
-
         for (Map<String, Object> linha : linhas) {
             encontrados.add(Livro.deMap(linha));
         }
-
         return encontrados;
     }
 
-    // Calcula o valor total do acervo
-    public double somarValorAcervo() {
-
+    // Missão 4.4 (desafio): soma dos preços de todo o acervo
+    public double somarValorAcervo(){
         String sql = "SELECT SUM(preco) FROM livro";
-
-        Double total =
-                jdbcTemplate.queryForObject(sql, Double.class);
-
+        Double total = jdbcTemplate.queryForObject(sql, Double.class);
+        // SUM devolve NULL quando a tabela está vazia
         return total != null ? total : 0.0;
     }
 
-    // Salva um livro novo
-    public void salvar(Livro livro) {
-
-        String sql = "INSERT INTO livro "
-                + "(titulo, autor, ano, preco) "
-                + "VALUES (?, ?, ?, ?)";
-
-        jdbcTemplate.update(
-                sql,
-                livro.getTitulo(),
-                livro.getAutor(),
-                livro.getAno(),
-                livro.getPreco()
-        );
-    }
-
-    // Busca um livro pelo ID
+    // Busca um livro pelo id; devolve null quando não existe
     public Livro buscarPorId(Long id) {
-
         String sql = "SELECT * FROM livro WHERE id = ?";
-
-        List<Map<String, Object>> linhas =
-                jdbcTemplate.queryForList(sql, id);
-
+        List<Map<String, Object>> linhas = jdbcTemplate.queryForList(sql, id);
         if (linhas.isEmpty()) {
             return null;
         }
-
         return Livro.deMap(linhas.get(0));
     }
 
-    // Lista os livros ordenados por uma coluna permitida
-    public List<Livro> listarOrdenadoPor(String coluna) {
-
-        if (!COLUNAS_PERMITIDAS.contains(coluna)) {
-            return listarTodos();
-        }
-
-        String sql = "SELECT * FROM livro ORDER BY " + coluna;
-
-        List<Map<String, Object>> linhas =
-                jdbcTemplate.queryForList(sql);
-
-        List<Livro> livros = new ArrayList<>();
-
-        for (Map<String, Object> linha : linhas) {
-            livros.add(Livro.deMap(linha));
-        }
-
-        return livros;
-    }
-
-    // Lista outros livros do mesmo autor
-    public List<Livro> listarDoMesmoAutor(
-            String autor,
-            Long idAtual) {
-
-        String sql =
-                "SELECT * FROM livro WHERE autor = ? AND id <> ?";
-
-        List<Map<String, Object>> linhas =
-                jdbcTemplate.queryForList(sql, autor, idAtual);
-
-        List<Livro> livros = new ArrayList<>();
-
-        for (Map<String, Object> linha : linhas) {
-            livros.add(Livro.deMap(linha));
-        }
-
-        return livros;
-    }
-
-    // Atualiza os dados de um livro específico
-    public void atualizar(Livro livro) {
-
-        String sql = "UPDATE livro SET "
-                + "titulo = ?, autor = ?, ano = ?, preco = ? "
-                + "WHERE id = ?";
-
+    public void salvar(Livro livro) {
         jdbcTemplate.update(
-                sql,
+                "INSERT INTO livro (titulo, autor, ano, preco) VALUES (?, ?, ?, ?)",
+                livro.getTitulo(),
+                livro.getAutor(),
+                livro.getAno(),
+                livro.getPreco());
+    }
+
+    public void atualizar(Livro livro) {
+        jdbcTemplate.update(
+                "UPDATE livro SET titulo = ?, autor = ?, ano = ?, preco = ? WHERE id = ?",
                 livro.getTitulo(),
                 livro.getAutor(),
                 livro.getAno(),
                 livro.getPreco(),
-                livro.getId()
-        );
+                livro.getId());
     }
 
-    // Exclui um livro específico
     public void excluir(Long id) {
-
-        String sql = "DELETE FROM livro WHERE id = ?";
-
-        jdbcTemplate.update(sql, id);
+        jdbcTemplate.update("DELETE FROM livro WHERE id = ?", id);
     }
 }
