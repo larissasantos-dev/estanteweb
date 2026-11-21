@@ -29,4 +29,8 @@ public class SugestaoRepository {
         }
         return sugestoes;
     }
+
+    public int contarSugestoes() {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM sugestao", Integer.class);
+    }
 }

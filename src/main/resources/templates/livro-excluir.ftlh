@@ -1,25 +1,10 @@
-
 <#include "cabecalho.ftlh">
 
 <h1>Excluir livro</h1>
 
-<p>Você realmente deseja excluir este livro?</p>
+<p>Tem certeza de que deseja excluir <strong>${livro.titulo}</strong>, de ${livro.autor}?</p>
 
-<h2>${livro.titulo}</h2>
-
-<p>Autor: ${livro.autor}</p>
-<p>Ano: ${livro.ano?c}</p>
-<p>Preço: R$ ${livro.preco?c}</p>
-
-<form method="post"
-      action="/livros/${livro.id?c}/excluir">
-
-    <button type="submit">
-        Sim, excluir livro
-    </button>
-
+<form method="post" action="/livros/${livro.id?c}/excluir">
+    <button type="submit">Sim, excluir</button>
+    <a href="/livros/${livro.id?c}">Cancelar</a>
 </form>
-
-<a href="/livros/${livro.id?c}">
-    Não, voltar
-</a>

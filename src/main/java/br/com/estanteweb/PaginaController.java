@@ -4,6 +4,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriUtils;
+
+import java.nio.charset.StandardCharsets;
 
 @Controller
 public class PaginaController {
@@ -41,7 +44,7 @@ public class PaginaController {
             return "contato";
         }
 
-        return "redirect:/contato/sucesso?nome=" + nome;
+        return "redirect:/contato/sucesso?nome=" + UriUtils.encodeQueryParam(nome, StandardCharsets.UTF_8);
     }
 
 }
