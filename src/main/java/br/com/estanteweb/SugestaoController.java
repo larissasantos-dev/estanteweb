@@ -21,7 +21,7 @@ public class SugestaoController {
 
     @PostMapping("/sugestoes")
     public String receberSugestao(Model model,
-            @RequestParam String nomeCliente, @RequestParam String livroSugerido){
+                                  @RequestParam String nomeCliente, @RequestParam String livroSugerido){
 
         if(nomeCliente.isBlank() || livroSugerido.isBlank()){
             model.addAttribute("erro", "Obrigatório informar nome e livro");
