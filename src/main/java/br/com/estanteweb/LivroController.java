@@ -47,9 +47,16 @@ public class LivroController {
         return "O acervo tem " + total + " livros.";
     }
 
+    // Missões 1.4, 2.2 e 3.1: filtros opcionais q (título) e autor.
+    // required = false: sem parâmetro (ou campo vazio) a rota continua listando tudo.
     @GetMapping("/livros/html")
-    public String livroHtml(Model model){
-        model.addAttribute("livros", repositorioLivro.listarTodos());
+    public String livroHtml(@RequestParam(required = false) String q,
+                            @RequestParam(required = false) String autor,
+                            Model model){
+        model.addAttribute("livros", repositorioLivro.buscar(q, autor));
+        // O template só enxerga o que está no Model: devolvemos os termos para repreencher o formulário
+        model.addAttribute("q", q);
+        model.addAttribute("autor", autor);
 
         return "livros";
     }

@@ -29,6 +29,51 @@ public class LivroRepository {
         return livros;
     }
 
+    // Missão 1.2: livros cujo título CONTÉM o termo.
+    // Termo ausente ou em branco = acervo inteiro (sem WHERE).
+    public List<Livro> buscarPorTitulo(String termo) {
+        if (termo == null || termo.isBlank()) {
+            return listarTodos();
+        }
+
+        // Os curingas % fazem parte do VALOR do parâmetro, nunca do comando:
+        // o marcador ? fica sozinho no SQL e o driver cuida das aspas.
+        String sql = "SELECT * FROM livro WHERE titulo LIKE ?";
+        String padrao = "%" + termo.trim() + "%";
+        List<Map<String, Object>> linhas = jdbcTemplate.queryForList(sql, padrao);
+
+        List<Livro> encontrados = new ArrayList<>();
+        for (Map<String, Object> linha : linhas) {
+            encontrados.add(Livro.deMap(linha));
+        }
+        return encontrados;
+    }
+
+    // Missão 3.2: filtros opcionais (título e/ou autor), um único comando montado por partes.
+    // Cada filtro que chegou acrescenta UMA condição ao SQL e UM valor à lista,
+    // sempre na mesma ordem: a n-ésima '?' do comando corresponde ao n-ésimo valor.
+    public List<Livro> buscar(String termo, String autor) {
+        StringBuilder sql = new StringBuilder("SELECT * FROM livro WHERE 1 = 1");
+        List<Object> valores = new ArrayList<>();
+
+        if (termo != null && !termo.isBlank()) {
+            sql.append(" AND titulo LIKE ?");
+            valores.add("%" + termo.trim() + "%");
+        }
+        if (autor != null && !autor.isBlank()) {
+            sql.append(" AND autor LIKE ?");
+            valores.add("%" + autor.trim() + "%");
+        }
+
+        List<Map<String, Object>> linhas = jdbcTemplate.queryForList(sql.toString(), valores.toArray());
+
+        List<Livro> encontrados = new ArrayList<>();
+        for (Map<String, Object> linha : linhas) {
+            encontrados.add(Livro.deMap(linha));
+        }
+        return encontrados;
+    }
+
     // Missão 2.1: a contagem agora é feita pelo próprio banco
     public int contarLivros(){
         String sql = "SELECT COUNT(*) FROM livro";
